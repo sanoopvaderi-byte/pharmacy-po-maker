@@ -1,0 +1,53 @@
+{
+  "manifest_version": 3,
+  "name": "Pharmacy PO Maker - WhatsApp Auto Sender",
+  "version": "1.0.0",
+  "description": "Hands-free 1-click WhatsApp order sending to every supplier via WhatsApp Web from Pharmacy PO Maker.",
+  "permissions": [
+    "tabs",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://sanoopvaderi-byte.github.io/*",
+    "https://web.whatsapp.com/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PO Maker WhatsApp Auto Sender",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://sanoopvaderi-byte.github.io/pharmacy-po-maker",
+        "https://sanoopvaderi-byte.github.io/pharmacy-po-maker/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*",
+        "file:///*"
+      ],
+      "js": ["po_bridge.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": ["wa_sender.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

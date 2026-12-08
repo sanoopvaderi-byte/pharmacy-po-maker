@@ -174,12 +174,37 @@
   body.dark .notif-close:hover{background:rgba(255,255,255,.12);color:#fff}
   body.dark #notifBtn.need-perm{background:#78350f;color:#fde68a;border-color:#f59e0b}
   @keyframes notifIn{from{opacity:0;transform:translateX(24px) scale(.97)}to{opacity:1;transform:translateX(0) scale(1)}}
+  .wa-prog-bar{width:100%;height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden;margin:8px 0}
+  .wa-prog-fill{height:100%;background:linear-gradient(90deg,#128c7e,#25d366);transition:width .25s ease}
+  .wa-q-list{overflow:auto;max-height:46vh;border:1px solid var(--line);border-radius:10px;background:#f8fafc;margin-top:8px}
+  .wa-q-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}
+  .wa-q-row:last-child{border-bottom:none}
+  .wa-q-row.sending{background:#fef3c7}
+  .wa-q-row.sent{background:#ecfdf5}
+  .wa-q-row.failed{background:#fef2f2}
+  .wa-setup-box{padding:12px;border-radius:10px;border:1px solid #bbf7d0;background:#f0fdf4;margin-top:8px;font-size:13px}
+  .wa-setup-box ol{margin:6px 0 10px;padding-left:20px;line-height:1.55}
+  body.dark .wa-prog-bar{background:#334155}
+  body.dark .wa-q-list{background:#0f172a;border-color:#334155}
+  body.dark .wa-q-row{border-color:#334155}
+  body.dark .wa-q-row.sending{background:#422006}
+  body.dark .wa-q-row.sent{background:#064e3b}
+  body.dark .wa-q-row.failed{background:#450a0a}
+  body.dark .wa-setup-box{background:#052e16;border-color:#166534;color:#dcfce7}
 </style>
 </head>
 <body>
 <div id="confirmBox" class="modal hide"><div class="card" style="width:min(520px,92vw);max-height:80vh;overflow:auto;margin:0">
   <h2 style="font-size:17px">Send this order list?</h2><div id="confirmList"></div>
   <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="b sec" onclick="staffCancel()">No, go back</button><button class="b" onclick="staffConfirm()">Yes, send</button></div>
+</div></div>
+<div id="waBatchBox" class="modal hide"><div class="card" style="width:min(640px,95vw);max-height:88vh;display:flex;flex-direction:column;margin:0;overflow:hidden">
+  <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
+    <h2 id="waBatchTitle" style="font-size:17px;margin:0">🚀 Send All on WhatsApp</h2>
+    <span id="waBatchHelperPill" class="tag"></span>
+  </div>
+  <div id="waBatchBody" style="overflow:auto;flex:1"></div>
+  <div id="waBatchFoot" class="row" style="margin-top:12px;justify-content:space-between;flex-wrap:wrap;gap:8px"></div>
 </div></div>
 <div id="login">
   <button id="themeBtnLogin" class="b sec sm theme-login" onclick="toggleTheme()">🌙 Dark</button>
@@ -415,6 +440,8 @@
       <label>Default order unit (most orders are in…)<br><select id="setUnit" style="width:100%"></select></label>
       <label>Default country code<br><input id="setCC" style="width:100%"></label>
       <label>Closing line<br><input id="setFooter" style="width:100%"></label>
+      <label>WhatsApp link mode (manual clicks)<br><select id="setWaMode" style="width:100%"><option value="auto">Auto (WhatsApp Web on PC / App on Mobile)</option><option value="web">WhatsApp Web (web.whatsapp.com)</option><option value="app">WhatsApp Desktop App (whatsapp://)</option><option value="wame">Standard wa.me link</option></select></label>
+      <label>Auto-Send delay between suppliers<br><select id="setWaDelay" style="width:100%"><option value="2000">2 seconds (fast)</option><option value="3000">3 seconds (recommended)</option><option value="5000">5 seconds (extra safe)</option><option value="8000">8 seconds (slow)</option></select></label>
       <label>Admin passcode<br><input id="setPinAdmin" type="password" placeholder="leave blank to keep" style="width:100%"></label>
       <label>Store Manager passcode<br><input id="setPinMgr" type="password" placeholder="leave blank to keep" style="width:100%"></label>
       <label>Pharmacy 1 passcode<br><input id="setPinP1" type="password" placeholder="leave blank to keep" style="width:100%"></label>
@@ -422,6 +449,27 @@
       <label>Pharmacy 3 passcode<br><input id="setPinP3" type="password" placeholder="leave blank to keep" style="width:100%"></label>
     </div>
     <button class="b" style="margin-top:10px" onclick="saveSettings()">Save settings</button>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 style="margin:0">🚀 1-Click WhatsApp Auto-Sender Helper</h2>
+      <span id="setWaHelperStatus" class="tag">Checking…</span>
+    </div>
+    <p class="small mut" style="margin:6px 0">Enables sending orders to all suppliers automatically on WhatsApp Web with a single click (no clicking Send one by one).</p>
+    <div class="row">
+      <a class="b" href="wa-auto-sender-extension.zip" download="wa-auto-sender-extension.zip" style="text-decoration:none">⬇ Download Chrome Helper (.zip)</a>
+      <button class="b sec" onclick="pingWaHelper(true)">🔄 Check Extension</button>
+      <button class="b sec" onclick="openWaWebHome()">💬 Open WhatsApp Web</button>
+    </div>
+    <details style="margin-top:8px"><summary class="small mut">Show one-time Chrome installation steps (20 seconds)</summary>
+      <div class="wa-setup-box"><ol>
+        <li>Click <b>Download Chrome Helper (.zip)</b> above and extract it (Right-click ZIP → <b>Extract All</b>).</li>
+        <li>Open a new Chrome tab and go to <code>chrome://extensions</code>.</li>
+        <li>Turn ON <b>Developer mode</b> (switch in top-right corner).</li>
+        <li>Click <b>Load unpacked</b> and select the extracted folder (<code>wa-auto-sender-extension</code>).</li>
+        <li>Refresh this page and open <a href="https://web.whatsapp.com/" target="_blank">web.whatsapp.com</a> logged into your pharmacy WhatsApp.</li>
+      </ol></div>
+    </details>
   </div>
   <div class="card">
     <h2>Data</h2>
@@ -1052,7 +1100,7 @@ function dedupeCatalog(s){
   }
 }
 let S=load();
-function blank(){return{settings:{unit:'Box',pick:'lowest',pins:Object.assign({},DEFAULT_PINS),shop:'INHAERO CLINIC PHARMACY',phone:'',cc:'91',footer:'Kindly confirm availability & rate. Thank you.'},stockists:[],products:[],draft:[],requests:[],staffDrafts:{},messages:[],history:[],seq:0,uid:1,updatedAt:0}}
+function blank(){return{settings:{unit:'Box',pick:'lowest',waMode:'auto',waDelay:3000,pins:Object.assign({},DEFAULT_PINS),shop:'INHAERO CLINIC PHARMACY',phone:'',cc:'91',footer:'Kindly confirm availability & rate. Thank you.'},stockists:[],products:[],draft:[],requests:[],staffDrafts:{},messages:[],history:[],seq:0,uid:1,updatedAt:0}}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.settings)return migrate(s)}catch(e){}return blank()}
 function migrate(s){
   s.updatedAt=s.updatedAt||0;
@@ -1060,6 +1108,8 @@ function migrate(s){
   s.staffDrafts=s.staffDrafts||{};if(s.staffDraft&&s.staffDraft.length&&!s.staffDrafts.pharmacy1){s.staffDrafts.pharmacy1=s.staffDraft}delete s.staffDraft;
   s.messages=s.messages||[];
   s.draft=s.draft||[];s.history=s.history||[];s.settings.pick=s.settings.pick||'lowest';
+  s.settings.waMode=s.settings.waMode||'auto';
+  s.settings.waDelay=Number(s.settings.waDelay)||3000;
   const pins=Object.assign({},DEFAULT_PINS,s.settings.pins||{});
   if(!s.settings.pins&&s.settings.adminPin)pins.admin=s.settings.adminPin;
   s.settings.pins=pins;
@@ -1232,15 +1282,141 @@ function generate(){
   save();renderDraft();$('results').dataset.poid=po.id;showPO(po,$('results'),true);
   $('results').scrollIntoView({behavior:'smooth'});
 }
-function waURL(g,text){const s=stk(g.stockistId);const ph=(s&&phoneOf(s))||g.phone||'';return `https://wa.me/${ph}?text=${encodeURIComponent(text)}`}
+function groupPhone(g){const s=stk(g.stockistId);return (s&&phoneOf(s))||g.phone||''}
+function waURL(g,text,forceMode){
+  const ph=groupPhone(g),enc=encodeURIComponent(text);
+  const mode=forceMode||S.settings.waMode||'auto';
+  const isMob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const eff=(mode==='auto')?(isMob?'wame':'web'):mode;
+  if(eff==='web')return `https://web.whatsapp.com/send?phone=${ph}&text=${enc}`;
+  if(eff==='app')return `whatsapp://send?phone=${ph}&text=${enc}`;
+  return `https://wa.me/${ph}?text=${enc}`;
+}
+
+let waHelperReady=document.documentElement.hasAttribute('data-po-wa-helper');
+let waBatchState=null;
+let waGuiQueue=null;
+
+function updateWaHelperUI(){
+  const pill=$('setWaHelperStatus');
+  if(pill){
+    pill.className='tag '+(waHelperReady?'ok':'sug');
+    pill.textContent=waHelperReady?'🟢 Chrome Helper Connected':'⚠ Helper Not Detected';
+  }
+  const pid=+($('results')?.dataset.poid||0);
+  if(pid&&getPO(pid)&&!$('tab-po').classList.contains('hide')){
+    const r=$('results');
+    if(r)showPO(getPO(pid),r,true);
+  }
+  if(waBatchState&&!$('waBatchBox').classList.contains('hide')&&waBatchState.mode==='setup'){
+    if(waHelperReady){
+      const po=getPO(waBatchState.poId);
+      if(po){
+        const hasUnsent=waBatchState.rows.some(r=>!r.alreadySent&&r.phone);
+        if(hasUnsent)startExtensionBatch(po,waBatchState.rows.filter(r=>!r.alreadySent&&r.phone).map(r=>r.gi));
+        else openWaBatchModal(po.id,true);
+      }
+    }
+  }
+}
+function pingWaHelper(showToast){
+  if(document.documentElement.hasAttribute('data-po-wa-helper'))waHelperReady=true;
+  window.postMessage({source:'po-maker-page',type:'PING'},'*');
+  if(showToast){
+    setTimeout(()=>{
+      updateWaHelperUI();
+      toast(waHelperReady?'🟢 1-Click Chrome Helper is connected ✓':'Chrome Helper not detected yet — follow steps below and reload tab');
+    },250);
+  }
+}
+function openWaWebHome(){
+  if(waHelperReady)window.postMessage({source:'po-maker-page',type:'OPEN_WA_WEB'},'*');
+  else window.open('https://web.whatsapp.com/','po_wa_win');
+}
+
+window.addEventListener('message',(ev)=>{
+  if(ev.source!==window||!ev.data||ev.data.source!=='po-wa-helper')return;
+  const d=ev.data;
+  if(d.type==='HELPER_READY'){
+    if(!waHelperReady){waHelperReady=true;updateWaHelperUI();}
+    else updateWaHelperUI();
+    return;
+  }
+  if(d.type==='HELPER_ERROR'){
+    waHelperReady=false;updateWaHelperUI();
+    toast(d.error||'Helper unavailable — refresh tab');
+    return;
+  }
+  if(d.type==='BATCH_ACK'){
+    if(!d.ok&&waBatchState&&waBatchState.jobId===d.jobId){
+      waBatchState.running=false;
+      waBatchState.statusMsg='Error starting batch: '+(d.error||'Unknown error');
+      renderWaBatchModal();
+    }
+    return;
+  }
+  if(d.type==='BATCH_PROGRESS'&&waBatchState&&waBatchState.jobId===d.jobId){
+    const bs=waBatchState;
+    if(d.event==='info'){
+      bs.statusMsg=d.message||'Preparing WhatsApp Web...';
+    }else if(d.event==='qr_required'){
+      bs.statusMsg='📱 '+d.message;
+      const row=bs.rows[d.index];if(row){row.status='sending';row.detail='Scan QR in WhatsApp tab...';}
+    }else if(d.event==='task_start'){
+      const row=bs.rows[d.index];
+      if(row){row.status='sending';row.detail='Opening & sending'+(d.totalParts>1?` (${d.totalParts} parts)`:'')+'…';}
+      bs.statusMsg=`Sending ${d.index+1} of ${bs.rows.length}: ${d.name}…`;
+    }else if(d.event==='waiting'){
+      bs.statusMsg=`Sent ✓ Waiting ${Math.round((d.waitMs||3000)/1000)}s before next supplier…`;
+    }else if(d.event==='task_done'){
+      const row=bs.rows[d.index];
+      if(row){row.status=d.status;row.detail=d.reason||'';}
+      if(d.status==='sent'){
+        const po=getPO(bs.poId);
+        if(po&&po.groups[d.groupIndex]){
+          po.groups[d.groupIndex].sent=true;
+          po.groups[d.groupIndex].sentAt=new Date().toISOString();
+          save();
+          rerenderPOInPlace(bs.poId,d.groupIndex);
+        }
+      }
+    }else if(d.event==='error'){
+      bs.statusMsg='⚠ '+(d.message||'Auto-send error');
+    }else if(d.event==='batch_finished'){
+      bs.running=false;
+      bs.finished=true;
+      bs.statusMsg=d.cancelled
+        ?`Stopped (${d.sentCount||0} sent, ${d.failedCount||0} failed)`
+        :`Completed! ${d.sentCount||0} sent ✓`+(d.failedCount?`, ${d.failedCount} failed`:'')+(d.skippedCount?`, ${d.skippedCount} skipped`:'');
+      rerenderPO(bs.poId);
+      if(d.sentCount&&!d.failedCount&&!d.cancelled)toast(`All ${d.sentCount} supplier order(s) sent on WhatsApp ✓`);
+    }
+    renderWaBatchModal();
+  }
+});
+
 function showPO(po,el,withTitle){
-  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${withTitle?'Step 3 – ':''}${esc(po.no)} · ${po.groups.length} stockist order(s) · ${po.groups.reduce((a,g)=>a+g.items.length,0)} items</h2>
-    <div class="row"><button class="b wa" onclick="openAll(${po.id})">Open all on WhatsApp</button><button class="b sec" onclick="downloadPOPDF(${po.id})">📄 PO PDF</button><button class="b sec" onclick="printPO(${po.id})">🖨 Print</button></div></div>
-    <p class="mut small">Each button opens WhatsApp with the message ready – you only press Send. If “Open all” opens only one chat, allow pop-ups for this page.</p>
+  const totalItems=po.groups.reduce((a,g)=>a+g.items.length,0);
+  const unsentWithNum=po.groups.filter(g=>!g.sent&&!!groupPhone(g)).length;
+  const allWithNum=po.groups.filter(g=>!!groupPhone(g)).length;
+  const btnLbl=waHelperReady
+    ?(unsentWithNum?`🚀 Auto-Send All on WhatsApp (${unsentWithNum})`:'🚀 Auto-Send on WhatsApp')
+    :(unsentWithNum?`🚀 Send All on WhatsApp (${unsentWithNum})`:'🚀 Send All on WhatsApp');
+  const helperBadge=waHelperReady
+    ?'<span class="tag ok" style="font-size:11px">🟢 1-Click Auto-Sender Active</span>'
+    :`<a href="#" class="tag sug" style="font-size:11px;text-decoration:none" onclick="openWaBatchModal(${po.id},false);return false">⚡ Enable Hands-Free 1-Click</a>`;
+  el.innerHTML=`<div class="card"><div class="row" style="justify-content:space-between;gap:8px"><h2 style="margin:0">${withTitle?'Step 3 – ':''}${esc(po.no)} · ${po.groups.length} stockist order(s) · ${totalItems} items</h2>
+    <div class="row">${helperBadge}
+      <button class="b wa" ${allWithNum?'':'disabled style="opacity:.5"'} onclick="oneClickSendAllWA(${po.id})">${btnLbl}</button>
+      <button class="b sec sm" onclick="openWaBatchModal(${po.id},true)" title="Choose suppliers or open manual batch controls">⚙ Select</button>
+      <button class="b sec" onclick="downloadPOPDF(${po.id})">📄 PO PDF</button>
+      <button class="b sec" onclick="printPO(${po.id})">🖨 Print</button>
+    </div></div>
+    <p class="mut small">${waHelperReady?'Click <b>🚀 Auto-Send All</b> once to send every unsent supplier order automatically in WhatsApp Web.':'Click <b>🚀 Send All</b> to send to all suppliers in one click (hands-free via Chrome Helper or multi-chat queue).'}</p>
     ${po.groups.map((g,gi)=>poCard(po,g,gi)).join('')}</div>`;
 }
 function poCard(po,g,gi){
-  const s=stk(g.stockistId);const ph=(s&&phoneOf(s))||g.phone||'';const loc=(s&&s.location)||g.location||'';const msgs=buildMessages(po.no,g.name,g.items);const noNum=!ph;
+  const s=stk(g.stockistId);const ph=groupPhone(g);const loc=(s&&s.location)||g.location||'';const msgs=buildMessages(po.no,g.name,g.items);const noNum=!ph;
   const sentTxt=g.sent?`✓ sent${g.sentAt?' · '+new Date(g.sentAt).toLocaleString():''}`:'';
   return `<div class="pocard ${g.sent?'sent':''}" id="pc-${po.id}-${gi}">
     <header><b style="font-size:15px">${esc(g.name)}</b><span class="tag ${noNum?'new':'ok'}">${noNum?'no WhatsApp number':'+'+ph}</span>${loc?`<span class="mut small">📍 ${esc(loc)}</span>`:''}<span class="mut small">${g.items.length} item${g.items.length>1?'s':''}</span><span class="sp"></span>
@@ -1260,17 +1436,317 @@ function sendWA(poId,gi,part){
   window.open(waURL(g,m),'_blank');
   if(part===buildMessages(po.no,g.name,g.items).length-1)markSent(poId,gi,true);
 }
+function oneClickSendAllWA(poId){
+  const po=getPO(poId);if(!po)return;
+  if(waHelperReady){
+    const unsentIdx=po.groups.map((g,gi)=>(!g.sent&&groupPhone(g))?gi:-1).filter(gi=>gi>=0);
+    if(unsentIdx.length){startExtensionBatch(po,unsentIdx);return;}
+    openWaBatchModal(poId,true);
+    return;
+  }
+  openWaBatchModal(poId,false);
+}
+function startExtensionBatch(po,groupIndices){
+  if(waBatchState&&waBatchState.running)return toast('A batch is already running');
+  const rows=groupIndices.map(gi=>{
+    const g=po.groups[gi];
+    const ph=groupPhone(g);
+    return{
+      gi,
+      name:g.name,
+      phone:ph,
+      alreadySent:!!g.sent,
+      parts:buildMessages(po.no,g.name,g.items),
+      status:ph?'pending':'skipped',
+      detail:ph?'Waiting…':'No WhatsApp number'
+    };
+  });
+  const sendable=rows.filter(r=>r.status==='pending');
+  if(!sendable.length)return toast('No supplier with a WhatsApp number selected');
+  const jobId='job_'+Date.now();
+  waBatchState={
+    mode:'running',
+    poId:po.id,
+    poNo:po.no,
+    jobId,
+    running:true,
+    finished:false,
+    statusMsg:`Starting auto-send for ${sendable.length} supplier(s)…`,
+    rows
+  };
+  $('waBatchBox').classList.remove('hide');
+  renderWaBatchModal();
+  window.postMessage({
+    source:'po-maker-page',
+    type:'START_BATCH',
+    payload:{
+      jobId,
+      poId:po.id,
+      poNo:po.no,
+      delayMs:Number(S.settings.waDelay)||3000,
+      tasks:rows.map(r=>({groupIndex:r.gi,name:r.name,phone:r.phone,parts:r.parts}))
+    }
+  },'*');
+}
+function openWaBatchModal(poId,selectMode){
+  const po=getPO(poId);if(!po)return;
+  const rows=po.groups.map((g,gi)=>{
+    const ph=groupPhone(g);
+    const parts=buildMessages(po.no,g.name,g.items);
+    return{gi,name:g.name,phone:ph,alreadySent:!!g.sent,checked:!g.sent&&!!ph,parts,status:g.sent?'sent':'pending',detail:''};
+  });
+  waBatchState={
+    mode:waHelperReady?'select':(selectMode?'select':'setup'),
+    poId:po.id,
+    poNo:po.no,
+    jobId:null,
+    running:false,
+    finished:false,
+    statusMsg:'',
+    rows
+  };
+  $('waBatchBox').classList.remove('hide');
+  renderWaBatchModal();
+}
+function stopWaBatch(){
+  if(waBatchState&&waBatchState.running&&waBatchState.jobId){
+    window.postMessage({source:'po-maker-page',type:'CANCEL_BATCH',jobId:waBatchState.jobId},'*');
+    waBatchState.statusMsg='Stopping…';
+    renderWaBatchModal();
+  }
+}
+function closeWaBatchModal(){
+  if(waBatchState&&waBatchState.running){
+    if(!confirm('Auto-sending is still running. Stop sending and close?'))return;
+    stopWaBatch();
+  }
+  const pid=waBatchState?.poId;
+  waBatchState=null;waGuiQueue=null;
+  $('waBatchBox').classList.add('hide');
+  if(pid)rerenderPO(pid);
+}
+function toggleWaBatchSel(idx,checked){
+  if(!waBatchState||!waBatchState.rows[idx])return;
+  waBatchState.rows[idx].checked=checked;
+  renderWaBatchModal();
+}
+function startSelectedWaBatch(){
+  if(!waBatchState)return;
+  const po=getPO(waBatchState.poId);if(!po)return;
+  const chosen=waBatchState.rows.filter(r=>r.checked&&r.phone).map(r=>r.gi);
+  if(!chosen.length)return toast('Select at least one supplier with a WhatsApp number');
+  if(waHelperReady){startExtensionBatch(po,chosen);return;}
+  openAllFromIndices(po,chosen);
+}
+function retryFailedWaBatch(){
+  if(!waBatchState)return;
+  const po=getPO(waBatchState.poId);if(!po)return;
+  const failed=waBatchState.rows.filter(r=>r.status==='failed'&&r.phone).map(r=>r.gi);
+  if(!failed.length)return;
+  startExtensionBatch(po,failed);
+}
 function openAll(poId){
-  const po=getPO(poId);const list=po.groups.filter(g=>{const s=stk(g.stockistId);return (s&&phoneOf(s))||g.phone});
-  if(!list.length)return toast('No stockist has a WhatsApp number');
-  list.forEach((g,k)=>setTimeout(()=>{const msgs=buildMessages(po.no,g.name,g.items);window.open(waURL(g,msgs[0]),'_blank');if(msgs.length===1){g.sent=true;g.sentAt=new Date().toISOString()}save()},k*700));
-  setTimeout(()=>rerenderPO(poId),list.length*700+200);
-  if(list.some(g=>buildMessages(po.no,g.name,g.items).length>1))toast('Long orders: use their per-part buttons for remaining parts');
+  const po=getPO(poId);if(!po)return;
+  const unsent=po.groups.map((g,gi)=>(!g.sent&&groupPhone(g))?gi:-1).filter(gi=>gi>=0);
+  const idxs=unsent.length?unsent:po.groups.map((g,gi)=>groupPhone(g)?gi:-1).filter(gi=>gi>=0);
+  if(!idxs.length)return toast('No stockist has a WhatsApp number');
+  openAllFromIndices(po,idxs);
+}
+function openAllFromIndices(po,indices){
+  const tasks=[];
+  indices.forEach(gi=>{
+    const g=po.groups[gi];if(!g||!groupPhone(g))return;
+    const msgs=buildMessages(po.no,g.name,g.items);
+    msgs.forEach((m,pi)=>tasks.push({gi,partIdx:pi,totalParts:msgs.length,name:g.name,phone:groupPhone(g),url:waURL(g,m)}));
+  });
+  if(!tasks.length)return toast('No stockist with WhatsApp number');
+  let blocked=false,opened=0;
+  for(let i=0;i<tasks.length;i++){
+    const t=tasks[i];
+    const w=window.open(t.url,'_blank');
+    if(!w||w.closed||typeof w.closed==='undefined'){blocked=true;break;}
+    opened++;
+    const g=po.groups[t.gi];
+    if(g&&t.partIdx===t.totalParts-1){g.sent=true;g.sentAt=new Date().toISOString();}
+  }
+  if(opened>0){save();rerenderPO(po.id);}
+  if(blocked){
+    const remaining=tasks.slice(opened);
+    startGuidedBrowserQueue(po,remaining,opened);
+    toast(`Browser blocked popup tabs after ${opened} chat(s) — use Guided 1-Window Queue!`);
+  }else{
+    if(waBatchState&&!$('waBatchBox').classList.contains('hide'))closeWaBatchModal();
+    toast(`Opened all ${opened} WhatsApp chat(s) ✓`);
+  }
+}
+function startGuidedBrowserQueue(po,tasks,alreadyOpened){
+  waGuiQueue={poId:po.id,poNo:po.no,tasks,idx:0,opened:alreadyOpened||0};
+  waBatchState={
+    mode:'guided',
+    poId:po.id,
+    poNo:po.no,
+    running:false,
+    finished:false,
+    statusMsg:alreadyOpened?`Pop-ups blocked after ${alreadyOpened} tab(s). Use this 1-Window Rapid Sender for the remaining ${tasks.length}:`:'Each click opens the next supplier in the SAME WhatsApp Web window (never blocked by pop-up blocker).',
+    rows:tasks.map(t=>({gi:t.gi,name:t.name+(t.totalParts>1?` (Part ${t.partIdx+1}/${t.totalParts})`:''),phone:t.phone,status:'pending',detail:''}))
+  };
+  $('waBatchBox').classList.remove('hide');
+  renderWaBatchModal();
+}
+function startGuidedFromModal(){
+  if(!waBatchState)return;
+  const po=getPO(waBatchState.poId);if(!po)return;
+  const idxs=waBatchState.rows.filter(r=>r.checked&&r.phone).map(r=>r.gi);
+  const useIdxs=idxs.length?idxs:po.groups.map((g,gi)=>(!g.sent&&groupPhone(g))?gi:-1).filter(gi=>gi>=0);
+  if(!useIdxs.length)return toast('No unsent supplier with a WhatsApp number');
+  const tasks=[];
+  useIdxs.forEach(gi=>{
+    const g=po.groups[gi];
+    const msgs=buildMessages(po.no,g.name,g.items);
+    msgs.forEach((m,pi)=>tasks.push({gi,partIdx:pi,totalParts:msgs.length,name:g.name,phone:groupPhone(g),url:waURL(g,m)}));
+  });
+  startGuidedBrowserQueue(po,tasks,0);
+}
+function openNextGuidedTask(){
+  if(!waGuiQueue||!waBatchState)return;
+  const q=waGuiQueue;
+  if(q.idx>=q.tasks.length)return;
+  const t=q.tasks[q.idx];
+  const po=getPO(q.poId);
+  window.open(t.url,'po_wa_single_win');
+  const row=waBatchState.rows[q.idx];
+  if(row){row.status='sent';row.detail='Opened in WhatsApp window';}
+  if(po&&po.groups[t.gi]&&t.partIdx===t.totalParts-1){
+    po.groups[t.gi].sent=true;
+    po.groups[t.gi].sentAt=new Date().toISOString();
+    save();rerenderPOInPlace(q.poId,t.gi);
+  }
+  q.idx++;
+  if(q.idx>=q.tasks.length){
+    waBatchState.finished=true;
+    waBatchState.statusMsg=`Done! Opened all ${q.tasks.length} message(s) ✓`;
+    rerenderPO(q.poId);
+  }
+  renderWaBatchModal();
+}
+function renderWaBatchModal(){
+  const bs=waBatchState;if(!bs)return;
+  const titleEl=$('waBatchTitle'),pillEl=$('waBatchHelperPill'),bodyEl=$('waBatchBody'),footEl=$('waBatchFoot');
+  if(!titleEl||!pillEl||!bodyEl||!footEl)return;
+  pillEl.className='tag '+(waHelperReady?'ok':'sug');
+  pillEl.textContent=waHelperReady?'🟢 Chrome Helper Connected':'⚠ Helper Not Installed';
+
+  if(bs.mode==='running'){
+    titleEl.textContent=`🚀 Auto-Sending ${bs.poNo}`;
+    const done=bs.rows.filter(r=>r.status==='sent'||r.status==='failed'||r.status==='skipped').length;
+    const sentN=bs.rows.filter(r=>r.status==='sent').length;
+    const failN=bs.rows.filter(r=>r.status==='failed').length;
+    const pct=bs.rows.length?Math.round((done/bs.rows.length)*100):0;
+    const stTag=s=>s==='sent'?'<span class="tag ok">✓ Sent</span>':s==='sending'?'<span class="tag sug">🔄 Sending…</span>':s==='failed'?'<span class="tag new">✕ Failed</span>':s==='skipped'?'<span class="tag">Skipped</span>':'<span class="mut small">Waiting</span>';
+    bodyEl.innerHTML=`
+      <div class="small"><b>${esc(bs.statusMsg)}</b></div>
+      <div class="wa-prog-bar"><div class="wa-prog-fill" style="width:${pct}%"></div></div>
+      <div class="small mut">${sentN} sent · ${failN} failed · ${done}/${bs.rows.length} processed</div>
+      <div class="wa-q-list">${bs.rows.map((r,i)=>`
+        <div class="wa-q-row ${r.status}">
+          <div><b>${i+1}. ${esc(r.name)}</b> <span class="mut small">+${esc(r.phone)}</span>${r.detail?`<div class="small mut">${esc(r.detail)}</div>`:''}</div>
+          <div style="white-space:nowrap">${stTag(r.status)}</div>
+        </div>`).join('')}</div>`;
+    footEl.innerHTML=`
+      <div class="row">
+        ${bs.running?`<button class="b red" onclick="stopWaBatch()">⏹ Stop Sending</button>`:''}
+        ${!bs.running&&failN?`<button class="b wa" onclick="retryFailedWaBatch()">↻ Retry Failed (${failN})</button>`:''}
+        <button class="b sec sm" onclick="openWaWebHome()">💬 Open WhatsApp Web</button>
+      </div>
+      <button class="b sec" onclick="closeWaBatchModal()">${bs.running?'Stop & Close':'Close'}</button>`;
+    return;
+  }
+
+  if(bs.mode==='guided'&&waGuiQueue){
+    const q=waGuiQueue;
+    titleEl.textContent=`▶ 1-Window WhatsApp Queue — ${bs.poNo}`;
+    const pct=q.tasks.length?Math.round((q.idx/q.tasks.length)*100):100;
+    const nextT=q.tasks[q.idx];
+    bodyEl.innerHTML=`
+      <div class="small">${esc(bs.statusMsg)}</div>
+      <div class="wa-prog-bar"><div class="wa-prog-fill" style="width:${pct}%"></div></div>
+      <div class="small mut">${q.idx} of ${q.tasks.length} opened in WhatsApp window</div>
+      <div class="wa-q-list">${bs.rows.map((r,i)=>`
+        <div class="wa-q-row ${i===q.idx?'sending':r.status}">
+          <div><b>${i+1}. ${esc(r.name)}</b> <span class="mut small">+${esc(r.phone)}</span></div>
+          <div>${i===q.idx?'<span class="tag sug">Next ➜</span>':(r.status==='sent'?'<span class="tag ok">✓ Opened</span>':'<span class="mut small">Waiting</span>')}</div>
+        </div>`).join('')}</div>`;
+    footEl.innerHTML=`
+      <div class="row">
+        ${nextT?`<button class="b wa" onclick="openNextGuidedTask()">Open Next (${q.idx+1}/${q.tasks.length}): ${esc(nextT.name)} ➜</button>`:'<span class="tag ok">✓ All Done</span>'}
+      </div>
+      <button class="b sec" onclick="closeWaBatchModal()">Close</button>`;
+    return;
+  }
+
+  titleEl.textContent=`🚀 Send All on WhatsApp — ${bs.poNo}`;
+  const selCnt=bs.rows.filter(r=>r.checked&&r.phone).length;
+  const setupHtml=!waHelperReady?`
+    <div class="wa-setup-box">
+      <b>✨ For True 1-Click Automatic Sending (Zero manual Send clicks):</b>
+      <ol>
+        <li>Click <a href="wa-auto-sender-extension.zip" download="wa-auto-sender-extension.zip" class="b sm" style="text-decoration:none;display:inline-block;padding:2px 8px">⬇ Download Chrome Helper (.zip)</a> and unzip it (Right-click → <b>Extract All</b>).</li>
+        <li>Open <code>chrome://extensions</code> in Chrome, turn ON <b>Developer mode</b> (top-right).</li>
+        <li>Click <b>Load unpacked</b> → choose the extracted <code>wa-auto-sender-extension</code> folder.</li>
+        <li>Click <b>🔄 Check Extension</b> below (or refresh this page) and ensure <a href="https://web.whatsapp.com/" target="_blank">web.whatsapp.com</a> is logged in!</li>
+      </ol>
+      <div class="row"><button class="b sm" onclick="pingWaHelper(true)">🔄 Check Extension</button><button class="b sec sm" onclick="openWaWebHome()">💬 Open WhatsApp Web</button></div>
+    </div>`:'';
+
+  bodyEl.innerHTML=`
+    ${setupHtml}
+    <div class="row" style="justify-content:space-between;margin-top:10px">
+      <b class="small">Suppliers in this PO (${selCnt} selected):</b>
+      <div class="row" style="gap:6px">
+        <button class="b sec sm" onclick="waBatchState.rows.forEach(r=>{r.checked=!r.alreadySent&&!!r.phone});renderWaBatchModal()">Select Unsent</button>
+        <button class="b sec sm" onclick="waBatchState.rows.forEach(r=>{r.checked=!!r.phone});renderWaBatchModal()">Select All</button>
+      </div>
+    </div>
+    <div class="wa-q-list">${bs.rows.map((r,i)=>`
+      <label class="wa-q-row" style="cursor:${r.phone?'pointer':'not-allowed'}">
+        <span><input type="checkbox" ${r.checked?'checked':''} ${r.phone?'':'disabled'} onchange="toggleWaBatchSel(${i},this.checked)">
+          <b>${esc(r.name)}</b> <span class="mut small">${r.phone?'+'+esc(r.phone):'no WhatsApp number'}</span>
+          ${r.parts.length>1?`<span class="mut small">(${r.parts.length} parts)</span>`:''}
+        </span>
+        <span>${r.alreadySent?'<span class="tag ok">✓ Already sent</span>':(r.phone?'<span class="mut small">Pending</span>':'<span class="tag new">No number</span>')}</span>
+      </label>`).join('')}</div>`;
+  footEl.innerHTML=`
+    <div class="row">
+      ${waHelperReady
+        ?`<button class="b wa" ${selCnt?'':'disabled style="opacity:.5"'} onclick="startSelectedWaBatch()">🚀 Auto-Send Selected (${selCnt})</button>`
+        :`<button class="b wa" ${selCnt?'':'disabled style="opacity:.5"'} onclick="startSelectedWaBatch()">Open Selected Tabs (${selCnt})</button>
+          <button class="b sec" ${selCnt?'':'disabled style="opacity:.5"'} onclick="startGuidedFromModal()">▶ 1-Window Queue (No Pop-up Block)</button>`}
+    </div>
+    <button class="b sec" onclick="closeWaBatchModal()">Close</button>`;
+}
+
+function rerenderPOInPlace(poId,gi){
+  const po=getPO(poId);if(!po)return;
+  const card=$('pc-'+poId+'-'+gi);
+  if(card&&po.groups[gi]){
+    const wrap=document.createElement('div');
+    wrap.innerHTML=poCard(po,po.groups[gi],gi);
+    if(wrap.firstElementChild)card.replaceWith(wrap.firstElementChild);
+  }
+  const h=$('histOpen-'+poId);
+  if(h&&h.parentElement){
+    const sum=h.parentElement.querySelector('summary');
+    if(sum)sum.innerHTML=`<b>${esc(po.no)}</b> · ${new Date(po.date).toLocaleString()} · ${po.groups.length} stockist${po.groups.length>1?'s':''} · ${po.groups.filter(g=>g.sent).length} sent`;
+  }
 }
 function rerenderPO(poId){
   const po=getPO(poId);if(!po)return;
   if(String($('results').dataset.poid)===String(poId))showPO(po,$('results'),true);
-  if(!$('tab-history').classList.contains('hide'))renderHistory();
+  if(!$('tab-history').classList.contains('hide')){
+    const h=$('histOpen-'+poId);
+    if(h&&histView==='all'){showPO(po,h,false);const sum=h.parentElement?.querySelector('summary');if(sum)sum.innerHTML=`<b>${esc(po.no)}</b> · ${new Date(po.date).toLocaleString()} · ${po.groups.length} stockist${po.groups.length>1?'s':''} · ${po.groups.filter(g=>g.sent).length} sent`;}
+    else renderHistory();
+  }
   else{const h=$('histOpen-'+poId);if(h)showPO(po,h,false)}
 }
 function markSent(poId,gi,v){const g=getPO(poId).groups[gi];g.sent=v;g.sentAt=v?new Date().toISOString():null;save();rerenderPO(poId)}
@@ -2240,13 +2716,16 @@ function delPO(id){if(!confirm('Delete this record?'))return;S.history=S.history
 /* ============================ SETTINGS / DATA ============================ */
 function renderSettings(){
   ['setPinAdmin','setPinMgr','setPinP1','setPinP2','setPinP3'].forEach(id=>$(id).value='');
-  $('setUnit').innerHTML=unitOpts(defUnit());$('setShop').value=S.settings.shop;$('setPhone').value=S.settings.phone;$('setCC').value=S.settings.cc;$('setFooter').value=S.settings.footer
+  $('setUnit').innerHTML=unitOpts(defUnit());$('setShop').value=S.settings.shop;$('setPhone').value=S.settings.phone;$('setCC').value=S.settings.cc;$('setFooter').value=S.settings.footer;
+  if($('setWaMode'))$('setWaMode').value=S.settings.waMode||'auto';
+  if($('setWaDelay'))$('setWaDelay').value=String(S.settings.waDelay||3000);
+  if(typeof updateWaHelperUI==='function')updateWaHelperUI();
 }
 function saveSettings(){
   if(ROLE!=='admin')return;
   const pinMap={admin:$('setPinAdmin').value.trim(),manager:$('setPinMgr').value.trim(),pharmacy1:$('setPinP1').value.trim(),pharmacy2:$('setPinP2').value.trim(),pharmacy3:$('setPinP3').value.trim()};
   for(const k in pinMap){if(pinMap[k]&&pinMap[k].length<4)return alert('Passcode must be at least 4 characters')}
-  Object.assign(S.settings,{unit:$('setUnit').value,shop:$('setShop').value.trim(),phone:$('setPhone').value.trim(),cc:$('setCC').value.trim()||'91',footer:$('setFooter').value.trim()});
+  Object.assign(S.settings,{unit:$('setUnit').value,shop:$('setShop').value.trim(),phone:$('setPhone').value.trim(),cc:$('setCC').value.trim()||'91',footer:$('setFooter').value.trim(),waMode:$('setWaMode')?$('setWaMode').value:'auto',waDelay:$('setWaDelay')?Number($('setWaDelay').value)||3000:3000});
   S.settings.pins=Object.assign({},DEFAULT_PINS,S.settings.pins||{});
   for(const k in pinMap){if(pinMap[k])S.settings.pins[k]=pinHash(k,pinMap[k])}
   ['setPinAdmin','setPinMgr','setPinP1','setPinP2','setPinP3'].forEach(id=>$(id).value='');
@@ -2540,16 +3019,16 @@ function doLogin(){
   if(pinMatch(loginRole,v,pins[loginRole])){ROLE=loginRole;sessionStorage.setItem('po_role',ROLE);$('lgPin').value='';applyRole()}
   else{$('lgErr').textContent='Wrong passcode';$('lgPin').value='';$('lgPin').focus()}
 }
-function logout(){ROLE=null;liveDrafts={};clearNotifPopups();notifBaselineReady=false;sessionStorage.removeItem('po_role');applyRole()}
+function logout(){ROLE=null;liveDrafts={};if(waBatchState&&waBatchState.running)stopWaBatch();waBatchState=null;waGuiQueue=null;if($('waBatchBox'))$('waBatchBox').classList.add('hide');clearNotifPopups();notifBaselineReady=false;sessionStorage.removeItem('po_role');applyRole()}
 function applyRole(){
   const info=ROLE&&ROLES[ROLE];
   document.body.classList.remove('role-admin','role-manager','role-pharmacy');
   if(info)document.body.classList.add('role-'+info.kind);
-  $('login').classList.toggle('hide',!!info);$('confirmBox').classList.add('hide');
+  $('login').classList.toggle('hide',!!info);$('confirmBox').classList.add('hide');if($('waBatchBox'))$('waBatchBox').classList.add('hide');
   $('who').textContent=info?('👤 '+info.label):'';
   if(info){init();showTab(info.home)}else{pickRole('admin')}
 }
-function init(){if(typeof initFirebase==='function')initFirebase();liveDrafts={};purgeOldRequests();hdr();renderDraft();renderStockists();renderMap();renderSettings();renderStaff();updateMsgBadges();$('results').innerHTML='';$('results').dataset.poid='';clearNotifPopups();resetNotifBaseline(true);updateNotifBtn()}
+function init(){if(typeof initFirebase==='function')initFirebase();liveDrafts={};purgeOldRequests();hdr();renderDraft();renderStockists();renderMap();renderSettings();renderStaff();updateMsgBadges();$('results').innerHTML='';$('results').dataset.poid='';clearNotifPopups();resetNotifBaseline(true);updateNotifBtn();pingWaHelper(false)}
 window.addEventListener('storage',e=>{
   if(e.key!==KEY)return;
   S=load();
@@ -2560,6 +3039,7 @@ window.addEventListener('storage',e=>{
 });
 applyRole();
 initFirebase();
+setTimeout(()=>pingWaHelper(false),500);
 setInterval(()=>{if(!ROLE)return;purgeOldRequests();renderStaffHistory()},60*1000);
 </script>
 </body>

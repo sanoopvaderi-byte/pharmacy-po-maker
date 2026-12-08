@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PO Maker WhatsApp Auto Sender</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;width:300px;margin:0;padding:14px;background:#f8fafc;color:#1e293b}
+  .hdr{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .hdr img{width:28px;height:28px}
+  h1{font-size:15px;margin:0;color:#0b7a4b}
+  .card{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.45}
+  .badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11.5px;font-weight:600}
+  .ok{background:#dcfce7;color:#166534}
+  .warn{background:#fef3c7;color:#92400e}
+  .btns{display:flex;gap:8px}
+  button{flex:1;border:0;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:600;cursor:pointer;background:#0b7a4b;color:#fff}
+  button.sec{background:#e2e8f0;color:#1e293b}
+  button:hover{opacity:.92}
+</style>
+</head>
+<body>
+  <div class="hdr">
+    <img src="icon48.png" alt="">
+    <h1>PO Maker WhatsApp Helper</h1>
+  </div>
+  <div class="card" id="statusBox">Checking open tabs...</div>
+  <div class="btns">
+    <button id="openPoBtn">Open PO Maker</button>
+    <button id="openWaBtn" class="sec">Open WhatsApp Web</button>
+  </div>
+<script src="popup.js"></script>
+</body>
+</html>
